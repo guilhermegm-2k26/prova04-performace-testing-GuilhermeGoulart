@@ -1,7 +1,7 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
-const baseUrl = (__ENV.BASE_URL || 'https://quickpizza.grafana.com').replace(
+const baseUrl = (__ENV.BASE_URL || 'https://dragonball-api.com/api').replace(
   /\/$/,
   ''
 );
@@ -28,15 +28,24 @@ export const options = {
 };
 
 export default function () {
-  const response = http.get(baseUrl + '/', {
-    tags: { name: 'Home' },
+  const response = http.get(baseUrl + '/characters/1', {
+    tags: { name: 'Personagem por ID' },
     timeout: '10s'
   });
 
+  let character = null;
+  try {
+    character = response.json();
+  } catch {
+    // Uma resposta que não é JSON deve reprovar os checks de conteúdo.
+  }
+
   check(response, {
-    'Home retorna status 200': res => res.status === 200,
-    'Home contém o título QuickPizza': res =>
-      res.html().find('title').text().includes('QuickPizza')
+    'Consulta retorna status 200': res => res.status === 200,
+    'Resposta tem Content-Type JSON': res =>
+      (res.headers['Content-Type'] || '').includes('application/json'),
+    'Personagem possui ID 1': () => character?.id === 1,
+    'Personagem retornado é Goku': () => character?.name === 'Goku'
   });
 
   sleep(1);

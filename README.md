@@ -6,9 +6,22 @@ Repositório — [guilhermegm-2k26/prova04-performace-testing-GuilhermeGoulart](
 
 ## Etapa atual
 
-Base inicial preparada para continuar durante a prova. O teste implementado acessa a página inicial do [QuickPizza](https://quickpizza.grafana.com/), ambiente de demonstração da Grafana, e verifica o status HTTP 200 e o título da página.
+Base inicial preparada para continuar durante a prova. O teste implementado consulta `GET https://dragonball-api.com/api/characters/1` na Dragon Ball API e verifica status HTTP 200, Content-Type JSON, ID 1 e nome Goku. As rotas estão descritas na [documentação oficial](https://dragonball-api.com/api-docs).
 
 O alvo e os limites são provisórios. A conclusão depende do enunciado, da implementação dos cenários definitivos, da carga escolhida e da análise dos resultados. O [prompt de continuação](docs/CONTINUAR_PROVA.md) registra essas pendências e os comandos de trabalho.
+
+## API selecionada
+
+A escolha provisória é a [Dragon Ball API](https://web.dragonball-api.com/documentation). A base de URL é `https://dragonball-api.com/api`. As três consultas abaixo foram conferidas individualmente e responderam com HTTP 200 e JSON válido.
+
+| Consulta GET | Situação |
+| --- | --- |
+| `/characters/1` | Implementada na base inicial, consulta o Goku |
+| `/characters?limit=5` | Candidata para listar personagens durante a prova |
+| `/planets?limit=5` | Candidata para listar planetas durante a prova |
+
+A consulta individual confirma o funcionamento das rotas. Os limites e a permissão para a carga definitiva ainda precisam ser verificados antes de aumentar o tráfego ou ativar execuções repetidas. A regra acadêmica sobre repetir APIs depende do enunciado.
+
 
 ## Preparar o ambiente
 
@@ -52,7 +65,7 @@ O último comando abre o relatório no macOS. Em outros sistemas, abra o arquivo
 | Aumento gradual | 10 segundos | 2 |
 | Descida | 5 segundos | 0 |
 
-Cada iteração faz uma requisição GET e uma pausa de um segundo. O número de usuários varia gradualmente até o alvo de cada etapa. O teste pode precisar de alguns segundos adicionais para concluir iterações em andamento.
+Cada iteração faz uma requisição GET para `/characters/1` e uma pausa de um segundo. O número de usuários varia gradualmente até o alvo de cada etapa. O teste pode precisar de alguns segundos adicionais para concluir iterações em andamento.
 
 Os limites iniciais exigem menos de 5% de falhas HTTP, p95 de duração das requisições abaixo de 2 segundos e mais de 95% dos checks aprovados. Eles servem à preparação do laboratório e devem ser revistos conforme o enunciado e o ambiente escolhido.
 
@@ -73,7 +86,7 @@ Ao concluir os cenários, revise a execução de carga do workflow conforme o en
 
 ## Próximos passos da prova
 
-- Conferir o enunciado e confirmar o alvo.
+- Conferir o enunciado e confirmar a Dragon Ball API como alvo.
 - Implementar e validar os cenários exigidos. A referência do colega usa três caminhos, mas a foto não define uma quantidade obrigatória.
 - Definir carga, pausas, validações de conteúdo e limites por cenário.
 - Executar a suíte final e documentar as métricas observadas.
