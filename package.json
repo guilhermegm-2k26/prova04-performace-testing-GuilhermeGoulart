@@ -1,14 +1,15 @@
 {
   "name": "prova04-performace-testing-guilhermegoulart",
   "version": "1.0.0",
-  "description": "Base inicial da prova 04 de testes de performance com k6",
+  "description": "Testes de performance GET com k6 e dados da Dragon Ball API",
   "scripts": {
     "format": "prettier --write \"**/*.{js,mjs}\"",
     "verify": "prettier --check \"**/*.{js,mjs}\"",
     "inspect": "k6 inspect src/tests/Tests.spec.js",
     "test": "node scripts/run-k6.mjs",
     "test:smoke": "npm test -- --env SMOKE=true",
-    "ci": "npm run verify && npm run test:smoke"
+    "ci": "npm run verify && npm run test:smoke && npm test",
+    "test:smoke:api": "npm run test:smoke -- --env BASE_URL=https://dragonball-api.com/api"
   },
   "devDependencies": {
     "prettier": "^3.9.10"

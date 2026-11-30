@@ -1,60 +1,52 @@
-# Prompt para continuar a prova 04
+# Revisão final da prova 04
 
-Copie o texto abaixo para o Codex aberto neste projeto durante a prova. Se receber um enunciado novo, envie junto para que ele tenha prioridade sobre as suposições iniciais.
+O projeto foi concluído localmente a partir dos critérios fotografados em 30/11/2026. O commit e o push são realizados pelo autor.
 
----
+## Estado implementado
 
-Continue a prova 04 de testes de performance neste projeto local.
+- Três GETs com dados da Dragon Ball API — personagem por ID, lista de personagens e lista de planetas.
+- Carga em API local controlada, conforme confirmação de que esse ambiente é permitido pelo professor.
+- Início com 7 VUs, pico de 92 VUs e etapas somando 210 segundos.
+- Etapas de 30 segundos com 7, 60 segundos até 92, 60 segundos mantendo 92 e 60 segundos até zero.
+- Thresholds globais e por endpoint de `p(90)<6800` e `rate<0.25` para falhas HTTP.
+- Checks de status, Content-Type e conteúdo, com aprovação de 100% exigida como verificação funcional adicional.
+- Workflow de push, pull request e execução manual com formatação, smoke, carga completa e publicação de artefatos.
 
-Pasta do projeto — `/Users/guilherme/desenv/projetos/faculdade/prova04-performace-testing-GuilhermeGoulart`.
+Os números (3), (3) e (4) da foto foram interpretados como pesos de avaliação. A soma é dez pontos. A folha não define a quantidade de etapas ou de rotas. Os dados reais da API estão identificados com a origem e a data em `src/fixtures/dragonball-api.json`. O desempenho medido na carga corresponde ao servidor local.
 
-Repositório — `https://github.com/guilhermegm-2k26/prova04-performace-testing-GuilhermeGoulart`.
+## Prompt para revisar após o commit e push
 
-A conta correta é `guilhermegm-2k26`, vinculada ao e-mail `guilhermegm2k26@gmail.com`. O projeto é um fork de `ugioni/k6-performance-testing`.
-
-Primeiro leia as instruções locais, o README e o estado do Git. Preserve minhas alterações e meus commits. Faça todas as mudanças localmente e deixe a revisão, o commit e o push comigo.
-
-A base já tem k6 2.4.0 instalado no Mac, Prettier, comandos npm, um smoke, uma carga inicial de cerca de 20 segundos com pico de dois usuários, exportação JSON e dashboard HTML nativos. O teste inicial consulta `GET https://dragonball-api.com/api/characters/1` e verifica status 200, Content-Type JSON, ID 1 e nome Goku. A carga, os limites e o alvo são provisórios. O workflow inicial executa formatação e smoke e publica os resultados disponíveis. O Sonar está fora do escopo desta prova.
-
-O repositório `https://github.com/omrl/k6-performance-testing` foi fornecido como referência. Ele testa três caminhos e usa etapas de 30 segundos até 3 usuários, 1 minuto até 10 e 30 segundos até zero, com pausas. A imagem da conversa sugere seguir esse estilo e permite ajustar a carga, mas não traz um enunciado formal nem define site obrigatório.
-
-Finalize a entrega com os passos abaixo.
-
-1. Confira o enunciado que eu enviar e faça uma lista objetiva do que ele exige. Quando algum detalhe não estiver especificado, use uma escolha pequena e justificável e registre a suposição. Evite perguntar por decisões rotineiras.
-2. Confirme a Dragon Ball API como alvo caso o enunciado permita. A base é `https://dragonball-api.com/api`. Os GETs `/characters/1`, `/characters?limit=5` e `/planets?limit=5` foram consultados individualmente com sucesso durante a preparação. Confira os dados atuais e a documentação em `https://dragonball-api.com/api-docs`. Verifique a permissão e os limites do serviço antes de executar carga repetida ou aumentá-la. A regra de não repetir APIs depende do enunciado.
-3. Se o enunciado não determinar a quantidade, implemente três cenários ou caminhos relevantes com checks específicos de status e conteúdo, tags identificáveis e pausa entre requisições. Use o estilo do colega como referência e adapte o código deste projeto.
-4. Configure a carga final de acordo com a permissão e os limites do alvo. O exemplo do colega usa até 10 usuários virtuais em cerca de dois minutos, mas a carga deve ser adequada à API escolhida. Diferencie a subida gradual de uma etapa que mantém a mesma quantidade de usuários. Registre a carga autorizada antes de executar o teste. Se a carga desejada não for permitida no serviço público, use uma instância de teste controlada e autorizada.
-5. Defina limites justificáveis para duração, falhas HTTP e checks, incluindo medições por cenário quando úteis. Investigue falhas antes de alterar um limite. Registre tanto resultados aprovados quanto falhas observadas.
-6. Preserve os comandos `npm run inspect`, `npm run verify`, `npm run format`, `npm run test:smoke`, `npm test` e `npm run ci`, ajustando-os se necessário para a suíte final. Mantenha geração de `src/output/summary.json` e `src/output/report.html` nas execuções com amostras suficientes e elimine resultados antigos antes de uma nova rodada.
-7. Execute, em sequência, `k6 version`, `npm ci`, `npm run inspect`, `npm run verify` e `npm run test:smoke`. Execute `npm test` depois de verificar a autorização e os limites da carga do alvo. Corrija os problemas encontrados e repita apenas as verificações afetadas. Se precisar formatar, rode `npm run format` e confira novamente.
-8. Revise o workflow do Actions para a versão final e para a publicação das evidências, respeitando os limites do serviço e a permissão para chamadas repetidas. Explique que a versão atualizada do workflow só poderá ser validada remotamente depois do meu commit e push. Se a carga completa ficar manual, documente como acioná-la.
-9. Atualize o README com objetivo, site escolhido, cenários, perfil de carga, critérios de aprovação, comandos e uma tabela de resultados reais. Registre duração, requisições, p95, percentual de erros e checks. Identifique a execução que originou os números e deixe claros os limites da amostra.
-10. Ao terminar, abra o relatório HTML no meu navegador, confira o diff e me entregue um resumo das alterações, das validações e das pendências. Mantenha licença e autoria original. Deixe os arquivos prontos para eu revisar no VS Code e me mostre os comandos de Git para eu mesmo fazer o commit e o push.
+Copie o texto abaixo para o Codex.
 
 ---
 
-## Comandos de consulta
+Revise a entrega da prova 04 em `/Users/guilherme/desenv/projetos/faculdade/prova04-performace-testing-GuilhermeGoulart`, repositório `https://github.com/guilhermegm-2k26/prova04-performace-testing-GuilhermeGoulart`.
+
+Use a conta GitHub `guilhermegm-2k26`. Leia o README, o estado do Git e as instruções locais, preservando minhas alterações. Confira o commit mais recente e a execução correspondente do GitHub Actions. O commit e o push continuam sob minha responsabilidade.
+
+Os critérios oficiais fotografados exigem início com 7 VUs, máximo de 92, duração total configurada de 210 segundos, p90 abaixo de 6.800 ms e menos de 25% de falhas HTTP. A pipeline executando é obrigatória. O professor permite API local, conforme minha confirmação durante a implementação.
+
+Os três cenários GET usam uma instância local com respostas capturadas da Dragon Ball API. A medição de desempenho é desse ambiente local. A API pública só foi consultada individualmente para verificar os caminhos e dados. Preserve essa identificação nos relatórios.
+
+Confirme que o Actions rodou o `npm run ci` completo com o mesmo commit, e confira o artefato `k6-results`, os thresholds, o início e o pico de VUs e a duração configurada. Se houver falha, investigue os logs e corrija a causa localmente. Execute novamente apenas o necessário. Não altere os limites para forçar aprovação.
+
+Se precisar validar no Mac, use `k6 version`, `npm ci`, `npm run inspect`, `npm run verify`, `npm run test:smoke` e `npm test`. O `npm run ci` já inclui formatação, smoke e carga completa. Cada execução recria os resultados. Preserve os registros que precisar comparar antes de iniciar outra rodada.
+
+Confira `src/output/summary.json`, `src/output/run.json` e `src/output/report.html`. Abra o relatório no navegador e atualize o README apenas com métricas realmente observadas, identificando local de execução, commit e horário. Entregue o resultado da pipeline e eventuais pendências de forma objetiva.
+
+---
+
+## Comandos para revisão e envio
+
+No terminal da pasta do projeto, revise as alterações e prepare o commit manualmente.
 
 ```bash
-cd /Users/guilherme/desenv/projetos/faculdade/prova04-performace-testing-GuilhermeGoulart
-k6 version
-npm ci
-npm run inspect
-npm run verify
-npm run test:smoke
-npm test
-open src/output/report.html
 git status
 git diff
-```
-
-Depois de revisar os arquivos, execute você mesmo os comandos de commit e push.
-
-```bash
-git add README.md package.json package-lock.json scripts src .github docs .gitignore
+git add README.md package.json scripts src .github docs
 git diff --cached
-git commit -m "Prepara base da prova 04 de performance com k6"
-git push -u origin master
+git commit -m "Conclui prova 04 com carga de 7 a 92 VUs em 210 segundos"
+git push origin master
 ```
 
-Para a conclusão da prova, escolha uma mensagem que descreva os cenários e a validação final. Se a branch tiver mudado, use o nome indicado por `git branch --show-current`.
+Depois, acompanhe a execução do mesmo commit na aba Actions. A aprovação local e a aprovação da pipeline são evidências de ambientes distintos.

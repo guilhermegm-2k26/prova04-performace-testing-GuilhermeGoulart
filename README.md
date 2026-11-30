@@ -4,102 +4,140 @@ Autor da entrega — Guilherme Goulart.
 
 Repositório — [guilhermegm-2k26/prova04-performace-testing-GuilhermeGoulart](https://github.com/guilhermegm-2k26/prova04-performace-testing-GuilhermeGoulart).
 
-## Etapa atual
+Automação de três consultas GET com k6, validações de conteúdo, métricas por endpoint e relatórios JSON e HTML. A API de referência é a [Dragon Ball API](https://dragonball-api.com/api-docs).
 
-Base inicial preparada para continuar durante a prova. O teste implementado consulta `GET https://dragonball-api.com/api/characters/1` na Dragon Ball API e verifica status HTTP 200, Content-Type JSON, ID 1 e nome Goku. As rotas estão descritas na [documentação oficial](https://dragonball-api.com/api-docs).
+## Critérios da prova
 
-O alvo e os limites são provisórios. A conclusão depende do enunciado, da implementação dos cenários definitivos, da carga escolhida e da análise dos resultados. O [prompt de continuação](docs/CONTINUAR_PROVA.md) registra essas pendências e os comandos de trabalho.
+A foto dos critérios enviada em 30/11/2026 define os itens abaixo. Os valores entre parênteses na folha foram interpretados como os pesos de avaliação, que somam dez pontos.
 
-## API selecionada
+| Critério | Implementação | Peso |
+| --- | --- | --- |
+| Rampa usando `stages`, início com 7 VUs, máximo de 92 VUs e duração de 3,5 minutos | Executor `ramping-vus`, `startVUs: 7` e etapas somando 210 segundos | 3 |
+| 90% das respostas abaixo de 6.800 ms e menos de 25% das requisições com erro | `http_req_duration: ['p(90)<6800']` e `http_req_failed: ['rate<0.25']` | 3 |
+| Pipeline executando no GitHub Actions | Workflow executa formatação, smoke e carga completa a cada push e pull request | 4 |
 
-A escolha provisória é a [Dragon Ball API](https://web.dragonball-api.com/documentation). A base de URL é `https://dragonball-api.com/api`. As três consultas abaixo foram conferidas individualmente e responderam com HTTP 200 e JSON válido.
+O trecho da folha exige a pipeline em execução para validar os demais itens. A validação remota desta versão depende do commit e do push feitos pelo autor. A folha fotografada não informa site obrigatório nem proibição de repetir APIs.
 
-| Consulta GET | Situação |
-| --- | --- |
-| `/characters/1` | Implementada na base inicial, consulta o Goku |
-| `/characters?limit=5` | Candidata para listar personagens durante a prova |
-| `/planets?limit=5` | Candidata para listar planetas durante a prova |
+## Alvo e ambiente da carga
 
-A consulta individual confirma o funcionamento das rotas. Os limites e a permissão para a carga definitiva ainda precisam ser verificados antes de aumentar o tráfego ou ativar execuções repetidas. A regra acadêmica sobre repetir APIs depende do enunciado.
+Os três caminhos da Dragon Ball API foram conferidos com consultas individuais ao serviço público. A documentação consultada descreve os endpoints, mas a autorização para executar uma carga de 92 usuários no serviço público não foi confirmada.
 
+A carga completa roda em uma API local controlada, criada automaticamente pelo comando de execução. Ela serve amostras JSON capturadas das três rotas públicas, preservadas em `src/fixtures/dragonball-api.json` com origem e data de captura. O servidor usa uma porta livre em `127.0.0.1` e é encerrado ao fim da execução.
 
-## Preparar o ambiente
+As métricas da carga descrevem o servidor Node.js local com dados fixos. Tempo de rede externa, banco de dados, cache e infraestrutura do provedor ficam fora dessa medição. Conforme confirmação do autor durante a prova, o professor permite a execução contra uma API local controlada.
 
-Requisitos — Node.js 22 ou superior, npm e o executável do k6. A instalação do npm instala o Prettier usado na formatação.
+## Cenários implementados
 
-No macOS, instale o k6 com Homebrew caso ainda seja necessário.
+| Cenário | Método e caminho | Validações de conteúdo |
+| --- | --- | --- |
+| Personagem por ID | `GET /characters/1` | ID 1 e nome Goku |
+| Lista de personagens | `GET /characters?limit=5` | Cinco itens, IDs positivos e nomes preenchidos |
+| Lista de planetas | `GET /planets?limit=5` | Cinco itens, nomes preenchidos e estado de destruição booleano |
+
+Todas as consultas verificam status HTTP 200 e Content-Type JSON. Uma iteração percorre os três caminhos, com pausa de um segundo após cada consulta. Grupos e tags identificam cada endpoint nos resultados.
+
+## Perfil de carga
+
+| Etapa | Duração | Usuários virtuais |
+| --- | --- | --- |
+| Início | 30 segundos | Mantém 7 |
+| Subida | 60 segundos | Sobe de 7 até 92 |
+| Sustentação | 60 segundos | Mantém 92 |
+| Descida | 60 segundos | Desce de 92 até zero |
+| Total | 210 segundos | Pico de 92 |
+
+`startVUs: 7` faz a execução começar com sete usuários. A configuração usa quatro etapas porque a quantidade de etapas não é definida pela folha. `gracefulRampDown` e `gracefulStop` são zero para encerrar a execução no limite de 210 segundos. Iterações em andamento podem ser interrompidas durante a redução de usuários. Inicialização e gravação dos relatórios acrescentam tempo ao comando completo.
+
+Os limites de p90 e falhas são aplicados ao total e a cada endpoint. Além dos critérios de desempenho da prova, o código exige 100% dos checks de conteúdo aprovados para impedir que uma resposta HTTP 200 com dados incorretos seja aceita. Os limites foram definidos antes da execução, seguindo a foto.
+
+## Preparar e executar
+
+Requisitos — Node.js 22 ou superior, npm e k6 2.4.0 instalado. No macOS, o k6 pode ser instalado com `brew install k6`. Consulte também a [instalação oficial](https://grafana.com/docs/k6/latest/set-up/install-k6/).
 
 ```bash
-brew install k6
 k6 version
 npm ci
-```
-
-Neste projeto, o k6 usado como referência é o 2.4.0. A instalação já foi realizada no Mac do autor. Para outros sistemas, consulte a [instalação oficial](https://grafana.com/docs/k6/latest/set-up/install-k6/).
-
-## Comandos
-
-| Comando | Finalidade |
-| --- | --- |
-| `npm run inspect` | Conferir o script e suas opções sem enviar requisições ao alvo |
-| `npm run verify` | Conferir a formatação |
-| `npm run format` | Formatar os arquivos JavaScript |
-| `npm run test:smoke` | Executar uma iteração com um usuário virtual |
-| `npm test` | Executar a carga inicial de aproximadamente 20 segundos |
-| `npm run ci` | Conferir a formatação e executar o smoke |
-
-```bash
 npm run inspect
-npm run ci
+npm run verify
+npm run test:smoke
 npm test
 open src/output/report.html
 ```
 
-O último comando abre o relatório no macOS. Em outros sistemas, abra o arquivo pelo explorador de arquivos.
+| Comando | Finalidade |
+| --- | --- |
+| `npm run inspect` | Conferir as opções, sem enviar requisições |
+| `npm run verify` | Conferir a formatação |
+| `npm run format` | Formatar o JavaScript |
+| `npm run test:smoke` | Uma iteração dos três cenários contra a API local |
+| `npm run test:smoke:api` | Uma iteração dos três cenários contra a API pública |
+| `npm test` | Carga local completa de 210 segundos |
+| `npm run ci` | Formatação, smoke local e carga local completa |
 
-## Carga inicial
+O parâmetro `BASE_URL` permite apontar os mesmos cenários para uma instância autorizada. Por exemplo, a consulta individual ao serviço público é executada por `npm run test:smoke:api`. Execute cargas maiores e chamadas repetidas somente no ambiente autorizado para isso.
 
-| Etapa | Duração | Alvo de usuários virtuais |
-| --- | --- | --- |
-| Subida inicial | 5 segundos | 1 |
-| Aumento gradual | 10 segundos | 2 |
-| Descida | 5 segundos | 0 |
+## Relatórios e rastreabilidade
 
-Cada iteração faz uma requisição GET para `/characters/1` e uma pausa de um segundo. O número de usuários varia gradualmente até o alvo de cada etapa. O teste pode precisar de alguns segundos adicionais para concluir iterações em andamento.
+O diretório de saída é recriado para cada rodada.
 
-Os limites iniciais exigem menos de 5% de falhas HTTP, p95 de duração das requisições abaixo de 2 segundos e mais de 95% dos checks aprovados. Eles servem à preparação do laboratório e devem ser revistos conforme o enunciado e o ambiente escolhido.
+- `src/output/summary.json` contém métricas, checks e resultados dos thresholds.
+- `src/output/report.html` contém o dashboard nativo das execuções com duração suficiente.
+- `src/output/run.json` identifica alvo, URL, horários UTC, modo smoke e código de saída.
 
-## Relatórios
+O smoke curto pode gerar apenas JSON e metadados. O relatório completo é gerado pela carga de 210 segundos. Os arquivos de resultado são ignorados pelo Git e publicados como artefatos no Actions. Os relatórios antigos herdados do projeto original foram retirados durante a preparação.
 
-O comando de execução recria os arquivos de resultado para cada rodada.
+## Resultados observados
 
-- `src/output/summary.json` contém as métricas do teste mais recente.
-- `src/output/report.html` contém o relatório nativo do k6 quando a execução fornece amostras suficientes.
+Execução local concluída em 30/11/2026, 19:15:45 a 19:19:16 no horário de São Paulo. O ponto de partida do Git era `df4dee2`, com as alterações desta entrega aplicadas localmente. Ambiente de execução — macOS arm64, Node.js 24.13.1 e k6 2.4.0.
 
-O smoke de uma iteração pode gerar apenas o JSON, pois a duração é insuficiente para o dashboard. Esses arquivos são gerados localmente e ficam fora do controle de versão. Os relatórios antigos herdados do projeto original foram retirados desta base para que as evidências correspondam às novas execuções.
+| Medição da carga local | Resultado |
+| --- | --- |
+| Duração configurada | 210 segundos |
+| Tempo do processo, incluindo inicialização e exportação | 210,588 segundos |
+| Usuários iniciais configurados | 7 |
+| Pico observado | 92 |
+| Requisições | 11.481 |
+| Vazão média | 54,67 requisições por segundo |
+| p90 global | 1,308 ms |
+| p95 global | 1,656 ms |
+| Falhas HTTP | 0% |
+| Checks aprovados | 45.924 de 45.924 |
+| Iterações completas | 3.765 |
+| Iterações interrompidas na redução e no encerramento | 92 |
+| Limites globais e por endpoint | Aprovados |
+
+| Endpoint | Requisições | p90 em ms | p95 em ms | Falhas HTTP |
+| --- | --- | --- | --- | --- |
+| Personagem por ID | 3.857 | 1,340 | 1,777 | 0% |
+| Lista de personagens | 3.828 | 1,314 | 1,623 | 0% |
+| Lista de planetas | 3.796 | 1,264 | 1,602 | 0% |
+
+As interrupções ocorrem porque os usuários são encerrados sem período de tolerância na descida e no final dos 210 segundos. As requisições já respondidas entram nas métricas, e a quantidade de chamadas por rota pode variar conforme o ponto em que cada iteração foi interrompida.
+
+A API pública também passou no smoke de uma iteração — três requisições e doze checks aprovados. Esse smoke valida as consultas e os dados retornados. A carga de 92 VUs foi executada exclusivamente na instância local.
+
+Como verificação adicional, uma API temporária que devolvia status 200 com um JSON vazio foi reprovada pelo k6 com código 99. As respostas 404 para caminho inexistente e 405 para método incompatível da API local também foram verificadas.
+
+Esta é uma amostra de uma execução em um único Mac, com dados fixos em memória e acesso por loopback. Os valores descrevem esse ambiente de laboratório. As evidências da execução estão em `summary.json`, `run.json` e no relatório HTML.
+
 
 ## GitHub Actions
 
-O workflow [K6 Performance Testing](https://github.com/guilhermegm-2k26/prova04-performace-testing-GuilhermeGoulart/actions/workflows/node.js.yml) está preparado para pushes e pull requests nas branches `master` e `main`, além de execução manual. Ele instala as dependências, confere a formatação, executa o smoke e publica os resultados disponíveis no artefato `k6-results`.
+O workflow [K6 Performance Testing](https://github.com/guilhermegm-2k26/prova04-performace-testing-GuilhermeGoulart/actions/workflows/node.js.yml) executa `npm run ci` a cada push e pull request em `master` ou `main`, além de permitir execução manual. Ele instala Node.js 22 e k6 2.4.0 e publica os arquivos disponíveis no artefato `k6-results`, mesmo quando os testes falham.
 
-Ao concluir os cenários, revise a execução de carga do workflow conforme o enunciado. A base usa testes locais do k6 e relatórios no Actions.
+A carga completa usa a API local também no runner do GitHub. O job tem limite de dez minutos para instalação, smoke, carga de 3,5 minutos e publicação dos relatórios.
 
-## Próximos passos da prova
-
-- Conferir o enunciado e confirmar a Dragon Ball API como alvo.
-- Implementar e validar os cenários exigidos. A referência do colega usa três caminhos, mas a foto não define uma quantidade obrigatória.
-- Definir carga, pausas, validações de conteúdo e limites por cenário.
-- Executar a suíte final e documentar as métricas observadas.
-- Revisar o diff e fazer o commit e o push manualmente.
+Depois do commit e push, confira o job **Validar cenários e executar carga completa** na aba Actions. Baixe o artefato `k6-results` para consultar a evidência daquela execução. Os resultados locais e os resultados do runner devem ser identificados separadamente.
 
 ## Estrutura
 
-- `src/tests/Tests.spec.js` contém o teste inicial e as opções de carga.
-- `scripts/run-k6.mjs` prepara o diretório de saída e executa o k6 com exportação de relatórios.
-- `src/output/` recebe os resultados de cada execução.
-- `.github/workflows/node.js.yml` contém a execução inicial no Actions.
-- `docs/CONTINUAR_PROVA.md` contém o prompt para concluir a entrega.
+- `src/tests/Tests.spec.js` contém cenários, verificações, carga e thresholds.
+- `src/fixtures/dragonball-api.json` contém as respostas de referência e sua procedência.
+- `scripts/local-api.mjs` implementa as três rotas GET no ambiente controlado.
+- `scripts/run-k6.mjs` prepara o ambiente, executa o k6 e registra relatórios e metadados.
+- `.github/workflows/node.js.yml` define a pipeline completa.
+- `docs/CONTINUAR_PROVA.md` registra o estado da entrega e as instruções de revisão.
 
 ## Origem e licença
 
-Fork de [ugioni/k6-performance-testing](https://github.com/ugioni/k6-performance-testing), sob a [licença MIT](LICENSE). O aviso de autoria original foi preservado. O repositório de [omrl](https://github.com/omrl/k6-performance-testing) foi consultado como referência de estrutura e carga.
+Fork de [ugioni/k6-performance-testing](https://github.com/ugioni/k6-performance-testing), sob a [licença MIT](LICENSE). O aviso de autoria original foi preservado. O repositório de [omrl](https://github.com/omrl/k6-performance-testing) foi consultado como referência inicial. Os dados de personagens e planetas têm como fonte a Dragon Ball API, com links e data de captura no arquivo de amostras.
