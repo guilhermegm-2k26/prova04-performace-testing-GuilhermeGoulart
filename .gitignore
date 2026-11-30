@@ -125,3 +125,8 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Resultados gerados localmente pelo k6
+src/output/*
+!src/output/.gitkeep
+.DS_Store

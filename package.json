@@ -1,16 +1,22 @@
 {
-  "name": "k6-performance-testing",
+  "name": "prova04-performace-testing-guilhermegoulart",
   "version": "1.0.0",
-  "description": "api performance tests with k6",
-  "main": "index.js",
+  "description": "Base inicial da prova 04 de testes de performance com k6",
   "scripts": {
-    "format": "prettier --write \"**/**.[jt]s?(x)\"",
-    "verify": "prettier --check \"**/**.[jt]s?(x)\"",
-    "test": "k6 run --out web-dashboard -e K6_WEB_DASHBOARD_EXPORT=src/output/dashboard.html src/tests/Tests.spec.js",
-    "ci": "npm run format && npm run verify && npm run test"
+    "format": "prettier --write \"**/*.{js,mjs}\"",
+    "verify": "prettier --check \"**/*.{js,mjs}\"",
+    "inspect": "k6 inspect src/tests/Tests.spec.js",
+    "test": "node scripts/run-k6.mjs",
+    "test:smoke": "npm test -- --env SMOKE=true",
+    "ci": "npm run verify && npm run test:smoke"
   },
   "devDependencies": {
-    "k6": "^0.0.0",
     "prettier": "^3.9.10"
+  },
+  "private": true,
+  "author": "Guilherme Goulart",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
   }
 }

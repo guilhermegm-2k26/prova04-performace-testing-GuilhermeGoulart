@@ -1,49 +1,43 @@
-import { htmlReport } from 'https://raw.githubusercontent.com/benc-uk/k6-reporter/latest/dist/bundle.js';
-import { textSummary } from 'https://jslib.k6.io/k6-summary/0.0.1/index.js';
 import http from 'k6/http';
-import { check } from 'k6';
-import { Trend, Rate } from 'k6/metrics';
+import { check, sleep } from 'k6';
 
-export const getContactsDuration = new Trend('get_contacts', true);
-export const RateContentOK = new Rate('content_OK');
+const baseUrl = (__ENV.BASE_URL || 'https://quickpizza.grafana.com').replace(
+  /\/$/,
+  ''
+);
+
+// Base inicial. Ajustar os cenários, a carga e os limites com o enunciado da prova.
+const execution =
+  __ENV.SMOKE === 'true'
+    ? { vus: 1, iterations: 1 }
+    : {
+        stages: [
+          { duration: '5s', target: 1 },
+          { duration: '10s', target: 2 },
+          { duration: '5s', target: 0 }
+        ]
+      };
 
 export const options = {
+  ...execution,
   thresholds: {
-    http_req_failed: ['rate<0.30'],
-    get_contacts: ['p(99)<500'],
-    content_OK: ['rate>0.95']
-  },
-  stages: [
-    { duration: '5s', target: 2 },
-    { duration: '5s', target: 6 }
-  ]
+    http_req_failed: ['rate<0.05'],
+    http_req_duration: ['p(95)<2000'],
+    checks: ['rate>0.95']
+  }
 };
 
-export function handleSummary(data) {
-  return {
-    './src/output/index.html': htmlReport(data),
-    stdout: textSummary(data, { indent: ' ', enableColors: true })
-  };
-}
-
 export default function () {
-  const baseUrl = 'https://test.k6.io/';
-
-  const params = {
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  };
-
-  const OK = 200;
-
-  const res = http.get(`${baseUrl}`, params);
-
-  getContactsDuration.add(res.timings.duration);
-
-  RateContentOK.add(res.status === OK);
-
-  check(res, {
-    'GET Contacts - Status 200': () => res.status === OK
+  const response = http.get(baseUrl + '/', {
+    tags: { name: 'Home' },
+    timeout: '10s'
   });
+
+  check(response, {
+    'Home retorna status 200': res => res.status === 200,
+    'Home contém o título QuickPizza': res =>
+      res.html().find('title').text().includes('QuickPizza')
+  });
+
+  sleep(1);
 }
